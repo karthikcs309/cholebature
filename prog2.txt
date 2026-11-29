@@ -1,0 +1,31 @@
+
+def dfs(graph, node, visited, order):
+    visited.add(node)
+    order.append(node)
+
+    for neighbour in graph.get(node, []):
+        if neighbour not in visited:
+            dfs(graph, neighbour, visited, order)
+
+
+graph = {
+    "PC1": ["SW1"],
+    "SW1": ["PC1", "PC2", "SERVER"],
+    "PC2": ["SW1", "PRINTER"],
+    "SERVER": ["SW1", "DB"],
+    "DB": ["SERVER"],
+    "PRINTER": ["PC2"]
+}
+
+start = input("Enter starting device: ").strip().upper()
+
+if start not in graph:
+    print("Device not found.")
+else:
+    visited = set()
+    order = []
+
+    dfs(graph, start, visited, order)
+
+    print("DFS visit order:")
+    print(" -> ".join(order))
