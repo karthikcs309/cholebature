@@ -1,4 +1,3 @@
-
 from collections import deque
 
 def bfs_shortest_path(graph, start, goal):
@@ -29,11 +28,9 @@ def bfs_shortest_path(graph, start, goal):
         node = parent[node]
 
     path.reverse()
-
     return list(visited), path
 
 
-# Define the graph
 graph = {
     "A": ["B", "C"],
     "B": ["A", "D", "E"],
@@ -44,11 +41,9 @@ graph = {
     "G": ["D", "E", "F"]
 }
 
-# Get user input
 start = input("Enter starting intersection: ").strip().upper()
 goal = input("Enter destination intersection: ").strip().upper()
 
-# Validate input and find shortest path
 if start not in graph or goal not in graph:
     print("Invalid intersection.")
 else:
