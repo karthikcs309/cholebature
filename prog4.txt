@@ -1,0 +1,92 @@
+
+from collections import deque
+
+def valid_state(state):
+    return len(state) == 9 and set(state) == set(range(9))
+
+
+def neighbours(state):
+    zero = state.index(0)
+    row, col = divmod(zero, 3)
+
+    moves = [
+        (-1, 0, "Up"),
+        (1, 0, "Down"),
+        (0, -1, "Left"),
+        (0, 1, "Right")
+    ]
+
+    result = []
+
+    for dr, dc, name in moves:
+        nr, nc = row + dr, col + dc
+
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            ni = nr * 3 + nc
+            new_state = list(state)
+            new_state[zero], new_state[ni] = new_state[ni], new_state[zero]
+            result.append((tuple(new_state), name))
+
+    return result
+
+
+def solve(start, goal):
+    queue = deque([start])
+    parent = {start: (None, None)}
+
+    while queue:
+        state = queue.popleft()
+
+        if state == goal:
+            break
+
+        for nxt, move in neighbours(state):
+            if nxt not in parent:
+                parent[nxt] = (state, move)
+                queue.append(nxt)
+
+    if goal not in parent:
+        return None
+
+    path = []
+    state = goal
+
+    while parent[state][0] is not None:
+        prev, move = parent[state]
+        path.append((move, state))
+        state = prev
+
+    path.reverse()
+    return path
+
+
+def show(state):
+    for i in range(0, 9, 3):
+        print(state[i:i + 3])
+    print()
+
+
+start = tuple(map(int, input(
+    "Enter initial state (9 values, use 0 for blank): "
+).split()))
+
+goal = tuple(map(int, input(
+    "Enter goal state (9 values, use 0 for blank): "
+).split()))
+
+if not valid_state(start) or not valid_state(goal):
+    print("Each state must contain exactly the numbers 0 to 8 once.")
+else:
+    solution = solve(start, goal)
+
+    if solution is None:
+        print("No solution found.")
+    else:
+        print("Initial state:")
+        show(start)
+
+        for move, state in solution:
+            print("Move:", move)
+            show(state)
+
+        print("Minimum number of moves:", len(solution))
