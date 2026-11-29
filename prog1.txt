@@ -1,0 +1,58 @@
+from collections import deque
+
+def bfs_shortest_path(graph, start, goal):
+    queue = deque([start])
+    visited = {start}
+    parent = {start: None}
+
+    while queue:
+        current = queue.popleft()
+
+        if current == goal:
+            break
+
+        for neighbour in graph.get(current, []):
+            if neighbour not in visited:
+                visited.add(neighbour)
+                parent[neighbour] = current
+                queue.append(neighbour)
+
+    if goal not in visited:
+        return list(visited), None
+
+    path = []
+    node = goal
+
+    while node is not None:
+        path.append(node)
+        node = parent[node]
+
+    path.reverse()
+    return list(visited), path
+
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D", "E"],
+    "C": ["A", "F"],
+    "D": ["B", "G"],
+    "E": ["B", "G"],
+    "F": ["C", "G"],
+    "G": ["D", "E", "F"]
+}
+
+start = input("Enter starting intersection: ").strip().upper()
+goal = input("Enter destination intersection: ").strip().upper()
+
+if start not in graph or goal not in graph:
+    print("Invalid intersection.")
+else:
+    visited, path = bfs_shortest_path(graph, start, goal)
+
+    print("Visited intersections:", visited)
+
+    if path:
+        print("Shortest route:", " -> ".join(path))
+        print("Number of roads:", len(path) - 1)
+    else:
+        print("Destination is not reachable from the starting intersection.")
