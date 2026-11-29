@@ -1,0 +1,65 @@
+
+from collections import deque
+
+CAP_A, CAP_B = 3, 4
+START = (0, 0)
+
+
+def next_states(state):
+    a, b = state
+
+    states = [
+        ((CAP_A, b), "Fill 3-gallon jug"),
+        ((a, CAP_B), "Fill 4-gallon jug"),
+        ((0, b), "Empty 3-gallon jug"),
+        ((a, 0), "Empty 4-gallon jug")
+    ]
+
+    transfer = min(a, CAP_B - b)
+    states.append(((a - transfer, b + transfer), "Pour 3 -> 4"))
+
+    transfer = min(b, CAP_A - a)
+    states.append(((a + transfer, b - transfer), "Pour 4 -> 3"))
+
+    return states
+
+
+def solve():
+    queue = deque([START])
+    parent = {START: (None, None)}
+
+    while queue:
+        state = queue.popleft()
+
+        if state[1] == 2:
+            path = []
+
+            while parent[state][0] is not None:
+                prev, action = parent[state]
+                path.append((action, state))
+                state = prev
+
+            path.reverse()
+            return path
+
+        for nxt, action in next_states(state):
+            if nxt not in parent:
+                parent[nxt] = (state, action)
+                queue.append(nxt)
+
+    return None
+
+
+solution = solve()
+
+if solution:
+    print("Initial state:", START)
+
+    for i, (action, state) in enumerate(solution, 1):
+        print(f"{i}. {action} -> {state}")
+
+    print("Goal reached: 2 gallons in the 4-gallon jug.")
+    print("Minimum number of operations:", len(solution))
+
+else:
+    print("No solution found.")
