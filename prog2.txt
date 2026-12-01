@@ -1,31 +1,10 @@
-
-def dfs(graph, node, visited, order):
-    visited.add(node)
-    order.append(node)
-
-    for neighbour in graph.get(node, []):
-        if neighbour not in visited:
-            dfs(graph, neighbour, visited, order)
-
-
-graph = {
-    "PC1": ["SW1"],
-    "SW1": ["PC1", "PC2", "SERVER"],
-    "PC2": ["SW1", "PRINTER"],
-    "SERVER": ["SW1", "DB"],
-    "DB": ["SERVER"],
-    "PRINTER": ["PC2"]
-}
-
-start = input("Enter starting device: ").strip().upper()
-
-if start not in graph:
-    print("Device not found.")
-else:
-    visited = set()
-    order = []
-
-    dfs(graph, start, visited, order)
-
-    print("DFS visit order:")
-    print(" -> ".join(order))
+1. Open Cisco Packet Tracer and start a new blank project.
+2. From the device panel, drag 4 PCs and 1 x 2960 Switch onto the workshop.
+3. Select the Copper Straight-through cable and connect each PC's FastEthernet port to a separate FastEthernet port on the switch.
+4. Click each PC \(\rightarrow \) Desktop tab \(\rightarrow \) IP Configuration and assign static addresses in the same subnet.
+5. Wait for all link lights to turn green (solid) confirming Layer - 1/2 connectivity.
+6. Open PC0's Command Prompt and run ping 192.168.1.4 to test reachability to PC3.
+7. Switch to Simulation Mode, clear any existing event list, then re-issue the ping.
+8. Step through the simulation event-by-event, observe the first ARP Request broadcast followed by a unicast ARP Reply from PC3.
+9. Click the ARP envelope icon and inspect the PDU details.
+10. On PC0, run arp -a in the Command Prompt to view the newly cached ARP table entry.
