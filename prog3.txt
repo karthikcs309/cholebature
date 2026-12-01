@@ -1,49 +1,10 @@
-
-def display(board):
-    print()
-    for r in range(3):
-        print(" | ".join(board[r * 3:(r + 1) * 3]))
-        if r < 2:
-            print("--+---+--")
-    print()
-
-
-def winner(board, symbol):
-    lines = [
-        (0, 1, 2), (3, 4, 5), (6, 7, 8),
-        (0, 3, 6), (1, 4, 7), (2, 5, 8),
-        (0, 4, 8), (2, 4, 6)
-    ]
-
-    return any(all(board[i] == symbol for i in line) for line in lines)
-
-
-board = [str(i) for i in range(1, 10)]
-player = "X"
-
-for turn in range(9):
-    display(board)
-
-    while True:
-        try:
-            pos = int(input(f"Player {player}, choose 1-9: "))
-
-            if 1 <= pos <= 9 and board[pos - 1] not in ("X", "O"):
-                board[pos - 1] = player
-                break
-
-            print("Invalid or occupied position.")
-
-        except ValueError:
-            print("Enter a number from 1 to 9.")
-
-    if winner(board, player):
-        display(board)
-        print(f"Player {player} wins!")
-        break
-
-    player = "O" if player == "X" else "X"
-
-else:
-    display(board)
-    print("Game draw.")
+Step-by-Step Procedure.
+1. Place 2 Switches, 1 Router and 4 PCs on the Packet Tracer workspace.
+2. Cable PC0–PC1 to Switch0, PC2–PC3 to Switch0 (note: likely meant to be Switch1) & Switch 1 each to a separate Router interface.
+3. Plan two subnets, eg: 192.168.10.0/24 and 192.168.20.0/24.
+4. On the router CLI, enter interface config mode for each connected interface and assign the first usable address as gateway:
+5. Configure each PC's static IP, subnet mask 255.255.255.0 and matching Default Gateway.
+6. Verify Layer-3 connectivity within each subnet first with ping between same subnet PCs.
+7. On the router, add static routes so each side knows how to reach the other, eg ip route 192.168.20.0 255.255.255.0 and the reverse.
+8. From PC0, ping PC2 and confirm success; use tracert to see the router as the single intermediate hop.
+9. Run show ip route on the router CLI to view the final routing table.
