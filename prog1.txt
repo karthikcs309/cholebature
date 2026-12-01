@@ -1,58 +1,10 @@
-from collections import deque
-
-def bfs_shortest_path(graph, start, goal):
-    queue = deque([start])
-    visited = {start}
-    parent = {start: None}
-
-    while queue:
-        current = queue.popleft()
-
-        if current == goal:
-            break
-
-        for neighbour in graph.get(current, []):
-            if neighbour not in visited:
-                visited.add(neighbour)
-                parent[neighbour] = current
-                queue.append(neighbour)
-
-    if goal not in visited:
-        return list(visited), None
-
-    path = []
-    node = goal
-
-    while node is not None:
-        path.append(node)
-        node = parent[node]
-
-    path.reverse()
-    return list(visited), path
-
-
-graph = {
-    "A": ["B", "C"],
-    "B": ["A", "D", "E"],
-    "C": ["A", "F"],
-    "D": ["B", "G"],
-    "E": ["B", "G"],
-    "F": ["C", "G"],
-    "G": ["D", "E", "F"]
-}
-
-start = input("Enter starting intersection: ").strip().upper()
-goal = input("Enter destination intersection: ").strip().upper()
-
-if start not in graph or goal not in graph:
-    print("Invalid intersection.")
-else:
-    visited, path = bfs_shortest_path(graph, start, goal)
-
-    print("Visited intersections:", visited)
-
-    if path:
-        print("Shortest route:", " -> ".join(path))
-        print("Number of roads:", len(path) - 1)
-    else:
-        print("Destination is not reachable from the starting intersection.")
+Step-by-Step Procedure.
+1. Launch Wireshark on the lab PC.
+2. In the interface list, select the active adapter and click the blue Shark-fin start button to begin capturing.
+3. Open a browser and navigate to any standard web page to generate HTTP traffic while the capture is running.
+4. Return to Wireshark, click the red ■ Stop button, then type http or tcp in the Display Filter bar and press Enter to narrow the list.
+5. Click on a single captured frame in the Packet List pane to select it.
+6. In the packet Details pane, expand each collapsed layer - Frame, Ethernet II, Internet Protocol Version 4, and Transmission Control Protocol - one at a time.
+7. For each layer, note the specific header fields visible; Ethernet gives Source/Destination MAC; IP
+8. Click on any fields in the Packet Details pane and observe how the corresponding bytes are automatically (highlighted) in the Bytes (pane).
+9. Record the field values for one full frame in your lab record
