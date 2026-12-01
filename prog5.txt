@@ -1,65 +1,10 @@
-
-from collections import deque
-
-CAP_A, CAP_B = 3, 4
-START = (0, 0)
-
-
-def next_states(state):
-    a, b = state
-
-    states = [
-        ((CAP_A, b), "Fill 3-gallon jug"),
-        ((a, CAP_B), "Fill 4-gallon jug"),
-        ((0, b), "Empty 3-gallon jug"),
-        ((a, 0), "Empty 4-gallon jug")
-    ]
-
-    transfer = min(a, CAP_B - b)
-    states.append(((a - transfer, b + transfer), "Pour 3 -> 4"))
-
-    transfer = min(b, CAP_A - a)
-    states.append(((a + transfer, b - transfer), "Pour 4 -> 3"))
-
-    return states
-
-
-def solve():
-    queue = deque([START])
-    parent = {START: (None, None)}
-
-    while queue:
-        state = queue.popleft()
-
-        if state[1] == 2:
-            path = []
-
-            while parent[state][0] is not None:
-                prev, action = parent[state]
-                path.append((action, state))
-                state = prev
-
-            path.reverse()
-            return path
-
-        for nxt, action in next_states(state):
-            if nxt not in parent:
-                parent[nxt] = (state, action)
-                queue.append(nxt)
-
-    return None
-
-
-solution = solve()
-
-if solution:
-    print("Initial state:", START)
-
-    for i, (action, state) in enumerate(solution, 1):
-        print(f"{i}. {action} -> {state}")
-
-    print("Goal reached: 2 gallons in the 4-gallon jug.")
-    print("Minimum number of operations:", len(solution))
-
-else:
-    print("No solution found.")
+Step-by-Step Procedure.
+1. Start a new Wireshark capture on the active interface as in #1.
+2. Open a browser and visit a fresh domain not recently cached to force a real DNS lookup.
+3. Stop the capture once the page has loaded.
+4. In the Display Filter bar, type dns and press Enter; locate the Standard query and Standard query response pair.
+5. Expand the DNS response frame and note the resolved A record returned for the queried name.
+6. Clear the filter and instead type tcp.flags.syn == 1 to isolate handshake-initiating segments, or simply tcp and locate the first three packets exchanged.
+7. Identify and label the SYN, SYN, ACK and ACK frames using their Flags field in the packet details.
+8. Right-click any of the three handshake packets → Follow → TCP stream to view the full HTTP.
+9. Record the source/destination ports used—note the client's ephemeral port versus the server's well-known port.
