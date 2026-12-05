@@ -1,9 +1,35 @@
-Step-by-Step Procedure
-1. Place 3 Routers and cable them in a triangle: R1–R2, R2–R3 and R1–R3 each link on a separate serial (or) Gigabit interface.
-2. Assign a unique /30 (or) /24 subnet to each of the three links and configure the corresponding router interfaces.
-3. On every router, enter router rip, set version 2, then use network.
-4. Allow 30–60 seconds of simulated time for routes to propagate, then run show ip route on R2 and confirm it has learned R1's and R3's networks via RIP.
-5. Note the hop count metric shown for each learned route.
-6. Enter Simulation Mode, then delete the direct R2–R3 link while a continuous ping from a host behind R2 [is running].
-7. Observe the ping failing briefly, then watch periodic RIP updates advertise the alternate path via R1.
-8. Confirm the ping resumes successfully once convergence completes.
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('image.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+laplacian = cv2.Laplacian(gray, cv2.CV_64F)
+laplacian = cv2.convertScaleAbs(laplacian)
+
+sharp1 = cv2.addWeighted(gray, 1.0, laplacian, 1.0, 0)
+
+blur = cv2.GaussianBlur(gray, (5, 5), 0)
+
+highpass = cv2.subtract(gray, blur)
+
+sharp2 = cv2.addWeighted(gray, 1.5, highpass, 1.0, 0)
+
+plt.subplot(2, 2, 1)
+plt.imshow(gray, cmap='gray')
+plt.title('Original')
+
+plt.subplot(2, 2, 2)
+plt.imshow(laplacian, cmap='gray')
+plt.title('Laplacian')
+
+plt.subplot(2, 2, 3)
+plt.imshow(sharp1, cmap='gray')
+plt.title('Laplacian Sharpened')
+
+plt.subplot(2, 2, 4)
+plt.imshow(sharp2, cmap='gray')
+plt.title('High-Pass Sharpened')
+
+plt.show()
