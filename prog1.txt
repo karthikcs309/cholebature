@@ -1,10 +1,26 @@
-Step-by-Step Procedure.
-1. Launch Wireshark on the lab PC.
-2. In the interface list, select the active adapter and click the blue Shark-fin start button to begin capturing.
-3. Open a browser and navigate to any standard web page to generate HTTP traffic while the capture is running.
-4. Return to Wireshark, click the red ■ Stop button, then type http or tcp in the Display Filter bar and press Enter to narrow the list.
-5. Click on a single captured frame in the Packet List pane to select it.
-6. In the packet Details pane, expand each collapsed layer - Frame, Ethernet II, Internet Protocol Version 4, and Transmission Control Protocol - one at a time.
-7. For each layer, note the specific header fields visible; Ethernet gives Source/Destination MAC; IP
-8. Click on any fields in the Packet Details pane and observe how the corresponding bytes are automatically (highlighted) in the Bytes (pane).
-9. Record the field values for one full frame in your lab record
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('image.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+equalized = cv2.equalizeHist(gray)
+
+plt.subplot(2, 2, 1)
+plt.imshow(gray, cmap='gray')
+plt.title('Original')
+
+plt.subplot(2, 2, 2)
+plt.imshow(equalized, cmap='gray')
+plt.title('Enhanced')
+
+plt.subplot(2, 2, 3)
+plt.hist(gray.ravel(), 256, [0, 256])
+plt.title('Original Histogram')
+
+plt.subplot(2, 2, 4)
+plt.hist(equalized.ravel(), 256, [0, 256])
+plt.title('Enhanced Histogram')
+
+plt.show()
