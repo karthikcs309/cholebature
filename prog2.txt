@@ -1,10 +1,37 @@
-1. Open Cisco Packet Tracer and start a new blank project.
-2. From the device panel, drag 4 PCs and 1 x 2960 Switch onto the workshop.
-3. Select the Copper Straight-through cable and connect each PC's FastEthernet port to a separate FastEthernet port on the switch.
-4. Click each PC \(\rightarrow \) Desktop tab \(\rightarrow \) IP Configuration and assign static addresses in the same subnet.
-5. Wait for all link lights to turn green (solid) confirming Layer - 1/2 connectivity.
-6. Open PC0's Command Prompt and run ping 192.168.1.4 to test reachability to PC3.
-7. Switch to Simulation Mode, clear any existing event list, then re-issue the ping.
-8. Step through the simulation event-by-event, observe the first ARP Request broadcast followed by a unicast ARP Reply from PC3.
-9. Click the ARP envelope icon and inspect the PDU details.
-10. On PC0, run arp -a in the Command Prompt to view the newly cached ARP table entry.
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('image.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+noise = gray.copy()
+
+noise[np.random.rand(*gray.shape) < 0.03] = 255
+noise[np.random.rand(*gray.shape) < 0.03] = 0
+
+mean = cv2.blur(noise, (3, 3))
+median = cv2.medianBlur(noise, 3)
+gaussian = cv2.GaussianBlur(noise, (3, 3), 0)
+
+plt.subplot(2, 3, 1)
+plt.imshow(gray, cmap='gray')
+plt.title('Original')
+
+plt.subplot(2, 3, 2)
+plt.imshow(noise, cmap='gray')
+plt.title('Noisy')
+
+plt.subplot(2, 3, 3)
+plt.imshow(mean, cmap='gray')
+plt.title('Mean')
+
+plt.subplot(2, 3, 4)
+plt.imshow(median, cmap='gray')
+plt.title('Median')
+
+plt.subplot(2, 3, 5)
+plt.imshow(gaussian, cmap='gray')
+plt.title('Gaussian')
+
+plt.show()
