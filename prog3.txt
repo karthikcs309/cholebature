@@ -1,10 +1,48 @@
-Step-by-Step Procedure.
-1. Place 2 Switches, 1 Router and 4 PCs on the Packet Tracer workspace.
-2. Cable PC0–PC1 to Switch0, PC2–PC3 to Switch0 (note: likely meant to be Switch1) & Switch 1 each to a separate Router interface.
-3. Plan two subnets, eg: 192.168.10.0/24 and 192.168.20.0/24.
-4. On the router CLI, enter interface config mode for each connected interface and assign the first usable address as gateway:
-5. Configure each PC's static IP, subnet mask 255.255.255.0 and matching Default Gateway.
-6. Verify Layer-3 connectivity within each subnet first with ping between same subnet PCs.
-7. On the router, add static routes so each side knows how to reach the other, eg ip route 192.168.20.0 255.255.255.0 and the reverse.
-8. From PC0, ping PC2 and confirm success; use tracert to see the router as the single intermediate hop.
-9. Run show ip route on the router CLI to view the final routing table.
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('image.jpg')
+
+resize = cv2.resize(img, (300, 300))
+crop = resize[50:200, 50:200]
+
+gray = cv2.cvtColor(resize, cv2.COLOR_BGR2GRAY)
+
+sobelx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3)
+sobely = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=3)
+sobel = cv2.convertScaleAbs(np.sqrt(sobelx**2 + sobely**2))
+
+kernel = np.array([[-1, 0, 1],
+                   [-1, 0, 1],
+                   [-1, 0, 1]])
+
+prewitt = cv2.filter2D(gray, -1, kernel)
+
+canny = cv2.Canny(gray, 100, 200)
+
+plt.subplot(2, 3, 1)
+plt.imshow(cv2.cvtColor(resize, cv2.COLOR_BGR2RGB))
+plt.title('Resized')
+
+plt.subplot(2, 3, 2)
+plt.imshow(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
+plt.title('Cropped')
+
+plt.subplot(2, 3, 3)
+plt.imshow(gray, cmap='gray')
+plt.title('Grayscale')
+
+plt.subplot(2, 3, 4)
+plt.imshow(sobel, cmap='gray')
+plt.title('Sobel')
+
+plt.subplot(2, 3, 5)
+plt.imshow(prewitt, cmap='gray')
+plt.title('Prewitt')
+
+plt.subplot(2, 3, 6)
+plt.imshow(canny, cmap='gray')
+plt.title('Canny')
+
+plt.show()
