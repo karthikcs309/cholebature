@@ -1,26 +1,36 @@
-import cv2
-import numpy as np
-import matplotlib.pyplot as plt
+from itertools import permutations
 
-img = cv2.imread('image.jpg')
-gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+cities = ["Warehouse", "A", "B", "C"]
 
-equalized = cv2.equalizeHist(gray)
+distance = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+]
 
-plt.subplot(2, 2, 1)
-plt.imshow(gray, cmap='gray')
-plt.title('Original')
+def tsp(distance):
+    n = len(distance)
+    best_route = None
+    best_cost = float("inf")
 
-plt.subplot(2, 2, 2)
-plt.imshow(equalized, cmap='gray')
-plt.title('Enhanced')
+    for perm in permutations(range(1, n)):
+        route = (0,) + perm + (0,)
 
-plt.subplot(2, 2, 3)
-plt.hist(gray.ravel(), 256, [0, 256])
-plt.title('Original Histogram')
+        cost = sum(
+            distance[route[i]][route[i + 1]]
+            for i in range(len(route) - 1)
+        )
 
-plt.subplot(2, 2, 4)
-plt.hist(equalized.ravel(), 256, [0, 256])
-plt.title('Enhanced Histogram')
+        if cost < best_cost:
+            best_cost = cost
+            best_route = route
 
-plt.show()
+    return best_route, best_cost
+
+route, cost = tsp(distance)
+
+route_names = [cities[i] for i in route]
+
+print("Optimal route:", " -> ".join(route_names))
+print("Minimum travel distance:", cost)
