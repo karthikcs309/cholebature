@@ -1,48 +1,84 @@
-import cv2
-import numpy as np
-import matplotlib.pyplot as plt
+from collections import deque
 
-img = cv2.imread('image.jpg')
+START = (3, 3, 0)
+GOAL = (0, 0, 1)
 
-resize = cv2.resize(img, (300, 300))
-crop = resize[50:200, 50:200]
+boat_moves = [
+    (1, 0), (2, 0),
+    (0, 1), (0, 2),
+    (1, 1)
+]
 
-gray = cv2.cvtColor(resize, cv2.COLOR_BGR2GRAY)
+def safe(m_left, c_left):
+    if not (0 <= m_left <= 3 and 0 <= c_left <= 3):
+        return False
 
-sobelx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3)
-sobely = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=3)
-sobel = cv2.convertScaleAbs(np.sqrt(sobelx**2 + sobely**2))
+    m_right = 3 - m_left
+    c_right = 3 - c_left
 
-kernel = np.array([[-1, 0, 1],
-                   [-1, 0, 1],
-                   [-1, 0, 1]])
+    left_safe = m_left == 0 or m_left >= c_left
+    right_safe = m_right == 0 or m_right >= c_right
 
-prewitt = cv2.filter2D(gray, -1, kernel)
+    return left_safe and right_safe
 
-canny = cv2.Canny(gray, 100, 200)
 
-plt.subplot(2, 3, 1)
-plt.imshow(cv2.cvtColor(resize, cv2.COLOR_BGR2RGB))
-plt.title('Resized')
+def successors(state):
+    m, c, side = state
+    result = []
 
-plt.subplot(2, 3, 2)
-plt.imshow(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
-plt.title('Cropped')
+    for dm, dc in boat_moves:
+        if side == 0:
+            nm, nc, ns = m - dm, c - dc, 1
+            action = f"Move {dm}M {dc}C left -> right"
 
-plt.subplot(2, 3, 3)
-plt.imshow(gray, cmap='gray')
-plt.title('Grayscale')
+            if dm <= m and dc <= c and safe(nm, nc):
+                result.append(((nm, nc, ns), action))
 
-plt.subplot(2, 3, 4)
-plt.imshow(sobel, cmap='gray')
-plt.title('Sobel')
+        else:
+            nm, nc, ns = m + dm, c + dc, 0
+            action = f"Move {dm}M {dc}C right -> left"
 
-plt.subplot(2, 3, 5)
-plt.imshow(prewitt, cmap='gray')
-plt.title('Prewitt')
+            if dm <= 3 - m and dc <= 3 - c and safe(nm, nc):
+                result.append(((nm, nc, ns), action))
 
-plt.subplot(2, 3, 6)
-plt.imshow(canny, cmap='gray')
-plt.title('Canny')
+    return result
 
-plt.show()
+
+def solve():
+    queue = deque([START])
+    parent = {START: (None, None)}
+
+    while queue:
+        state = queue.popleft()
+
+        if state == GOAL:
+            path = []
+
+            while parent[state][0] is not None:
+                prev, action = parent[state]
+                path.append((action, state))
+                state = prev
+
+            path.reverse()
+            return path
+
+        for nxt, action in successors(state):
+            if nxt not in parent:
+                parent[nxt] = (state, action)
+                queue.append(nxt)
+
+    return None
+
+
+solution = solve()
+
+if solution:
+    print("Safe crossing sequence:")
+
+    for i, (action, state) in enumerate(solution, 1):
+        print(f"{i}. {action} -> state {state}")
+
+    print("Total crossings:", len(solution))
+
+else:
+    print("No solution found.")
