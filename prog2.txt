@@ -1,37 +1,71 @@
-import cv2
-import numpy as np
-import matplotlib.pyplot as plt
+from collections import deque
 
-img = cv2.imread('image.jpg')
-gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+START = ("door", "corner", False, False)
+GOAL_POSITION = "under_banana"
 
-noise = gray.copy()
+def next_states(state):
+    monkey, box, on_box, has_banana = state
+    result = []
 
-noise[np.random.rand(*gray.shape) < 0.03] = 255
-noise[np.random.rand(*gray.shape) < 0.03] = 0
+    if not on_box:
+        for pos in ["door", "corner", GOAL_POSITION]:
+            if pos != monkey:
+                result.append(
+                    ((pos, box, False, has_banana),
+                     f"Walk to {pos}")
+                )
 
-mean = cv2.blur(noise, (3, 3))
-median = cv2.medianBlur(noise, 3)
-gaussian = cv2.GaussianBlur(noise, (3, 3), 0)
+    if not on_box and monkey == box and box != GOAL_POSITION:
+        result.append(
+            ((GOAL_POSITION, GOAL_POSITION, False, has_banana),
+             "Push box to the banana position")
+        )
 
-plt.subplot(2, 3, 1)
-plt.imshow(gray, cmap='gray')
-plt.title('Original')
+    if not on_box and monkey == box:
+        result.append(
+            ((monkey, box, True, has_banana),
+             "Climb onto the box")
+        )
 
-plt.subplot(2, 3, 2)
-plt.imshow(noise, cmap='gray')
-plt.title('Noisy')
+    if on_box and monkey == GOAL_POSITION and box == GOAL_POSITION:
+        result.append(
+            ((monkey, box, True, True),
+             "Grab the banana")
+        )
 
-plt.subplot(2, 3, 3)
-plt.imshow(mean, cmap='gray')
-plt.title('Mean')
+    return result
 
-plt.subplot(2, 3, 4)
-plt.imshow(median, cmap='gray')
-plt.title('Median')
 
-plt.subplot(2, 3, 5)
-plt.imshow(gaussian, cmap='gray')
-plt.title('Gaussian')
+def solve():
+    queue = deque([START])
+    parent = {START: (None, None)}
 
-plt.show()
+    while queue:
+        state = queue.popleft()
+
+        if state[3]:
+            path = []
+
+            while parent[state][0] is not None:
+                prev, action = parent[state]
+                path.append(action)
+                state = prev
+
+            return list(reversed(path))
+
+        for nxt, action in next_states(state):
+            if nxt not in parent:
+                parent[nxt] = (state, action)
+                queue.append(nxt)
+
+    return None
+
+
+solution = solve()
+
+if solution:
+    print("Solution:")
+    for i, action in enumerate(solution, 1):
+        print(f"{i}. {action}")
+else:
+    print("No solution found.")
